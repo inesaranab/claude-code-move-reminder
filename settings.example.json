@@ -1,0 +1,15 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python3 ~/.claude/statusline-exercise.py"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash ~/.claude/exercise-notify.sh" }
+        ]
+      }
+    ]
+  }
+}
