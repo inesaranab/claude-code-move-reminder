@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Claude Code Stop hook — pops a macOS banner when you've been sitting too long.
+# Claude Code Stop hook — pops a desktop banner when you've been sitting too long.
 #
 # Reads the same sitting timer the statusline maintains (~/.claude/.exercise_state),
 # so "how long you've been sitting" is consistent between the two. Fires a real
 # notification once you pass NOTIFY_AFTER, then re-nudges every REMIND_EVERY until
 # you get up (stepping away resets the timer via the statusline, which stops these).
+#
+# Cross-platform: uses osascript (macOS), notify-send (Linux), or terminal-notifier.
 #
 # Tune without editing the script:
 #   EXERCISE_NOTIFY_AFTER=25 EXERCISE_REMIND_EVERY=10   (Pomodoro-ish)
@@ -39,6 +41,16 @@ tips=("stand up and stretch" "take a 2-minute walk" "do 10 squats" \
   "roll your shoulders & look far away")
 tip=${tips[$(((now / 60) % ${#tips[@]}))]}
 
-osascript -e "display notification \"🏃 You've been sitting ${mins}m — ${tip}.\" \
-  with title \"Claude Code · time to move\" sound name \"Ping\"" >/dev/null 2>&1
+title="Claude Code · time to move"
+msg="🏃 You've been sitting ${mins}m — ${tip}."
+
+# Fire on whatever notifier this OS has.
+if command -v osascript >/dev/null 2>&1; then
+  osascript -e "display notification \"$msg\" with title \"$title\" sound name \"Ping\"" \
+    >/dev/null 2>&1
+elif command -v notify-send >/dev/null 2>&1; then
+  notify-send "$title" "$msg" >/dev/null 2>&1
+elif command -v terminal-notifier >/dev/null 2>&1; then
+  terminal-notifier -title "$title" -message "$msg" >/dev/null 2>&1
+fi
 exit 0

@@ -13,6 +13,8 @@ Two parts, both plain scripts you can read and tweak:
 The nice bit: **moving is the reset.** If you step away, the statusline stops refreshing; next time
 it runs it sees the gap and starts the timer over. No "I exercised" button to click.
 
+![The statusline escalating through green/yellow/orange/red, and the move-reminder banner](preview.svg)
+
 ## What it looks like
 
 The statusline, escalating by how long you've been sitting:
@@ -31,8 +33,9 @@ And the banner (fires from the Stop hook once you pass the threshold):
 
 ## Install
 
-Requires macOS (for the notification) and `python3`. Claude Code runs the statusline; the banner
-uses the built-in `osascript`.
+Requires `python3` (for the statusline) and a desktop notifier for the banner: `osascript`
+(built into macOS), `notify-send` (Linux), or `terminal-notifier`. The hook auto-detects
+whichever is present.
 
 1. **Copy the scripts** into your Claude Code config dir:
 
@@ -88,8 +91,8 @@ Because the statusline only refreshes while Claude Code is active, the timer nat
 
 ## Notes & limits
 
-- **macOS only** for the banner. The statusline works anywhere; swap `osascript` for `notify-send`
-  to port the hook to Linux.
+- **Banner** works on macOS (`osascript`), Linux (`notify-send`), or via `terminal-notifier`;
+  the hook auto-detects. The statusline itself works anywhere Claude Code runs.
 - The hook fires on Claude Code's **Stop** event (when a response finishes), so it nudges during
   active sessions — it's not a background daemon.
 
